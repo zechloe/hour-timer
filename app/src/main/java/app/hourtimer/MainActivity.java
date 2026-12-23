@@ -43,7 +43,7 @@ public class MainActivity extends Activity {
     protected void onCreate(Bundle state) {
         super.onCreate(state);
         root = new FrameLayout(this);
-        root.setBackgroundColor(Color.parseColor("#06130B"));
+        root.setBackgroundColor(Color.parseColor("#0D0D0D"));
         getWindow().setDecorFitsSystemWindows(false);
         // the page leaves room for the status bar and the buttons itself; the keyboard makes the page shorter
         root.setOnApplyWindowInsetsListener((v, all) -> {
@@ -65,7 +65,7 @@ public class MainActivity extends Activity {
     private void start() {
         if (BuildConfig.DEBUG) WebView.setWebContentsDebuggingEnabled(true);
         web = new WebView(this);
-        web.setBackgroundColor(Color.parseColor("#06130B"));
+        web.setBackgroundColor(Color.parseColor("#0D0D0D"));
         web.setOverScrollMode(View.OVER_SCROLL_NEVER);
         WebSettings s = web.getSettings();
         s.setJavaScriptEnabled(true);

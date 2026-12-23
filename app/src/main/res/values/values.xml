@@ -1,12 +1,12 @@
 <resources>
     <string name="app_name">Hour Timer</string>
     <string name="channel">Running Timer</string>
-    <color name="deep">#06130B</color>
-    <color name="beige">#F2EBE2</color>
+    <color name="deep">#0D0D0D</color>
+    <color name="cream">#EDE3D1</color>
     <!-- also used by the phone's own date and time pickers -->
     <style name="App" parent="android:Theme.Material.NoActionBar">
         <item name="android:windowBackground">@color/deep</item>
-        <item name="android:colorAccent">#DCB98F</item>
+        <item name="android:colorAccent">#C9C6C1</item>
         <item name="android:windowSplashScreenBackground">@color/deep</item>
         <item name="android:windowSplashScreenAnimatedIcon">@drawable/icon</item>
     </style>
