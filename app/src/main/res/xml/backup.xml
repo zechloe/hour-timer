@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- everything saved in the app; the notification's own notes stay behind -->
+<data-extraction-rules>
+    <cloud-backup><include domain="sharedpref" path="hours.xml" /></cloud-backup>
+    <device-transfer><include domain="sharedpref" path="hours.xml" /></device-transfer>
+</data-extraction-rules>
