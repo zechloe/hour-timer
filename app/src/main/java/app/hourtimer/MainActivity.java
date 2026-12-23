@@ -34,6 +34,7 @@ public class MainActivity extends Activity {
     private static final String SHEETS = "com.google.android.apps.docs.editors.sheets";
     private FrameLayout root;
     private WebView web;
+    private boolean ready, asked;
     private float top, bottom;
     private final Handler clock = new Handler(Looper.getMainLooper());
     private final Runnable reopen = this::reopen;
@@ -53,11 +54,11 @@ public class MainActivity extends Activity {
             top = bars.top / d;
             bottom = keyboard ? 0 : bars.bottom / d;
             root.setPadding(0, 0, 0, keyboard ? ime : 0);
-            sendBars();
+            if (web == null) start(); // the first time, once the bar sizes are known
+            else sendBars();
             return WindowInsets.CONSUMED;
         });
         setContentView(root);
-        start();
     }
 
     @SuppressLint("SetJavaScriptEnabled")
@@ -94,6 +95,7 @@ public class MainActivity extends Activity {
     }
 
     private void reopen() {
+        ready = false;
         clock.removeCallbacks(reopen);
         root.removeView(web);
         web.destroy();
@@ -105,8 +107,19 @@ public class MainActivity extends Activity {
         clock.removeCallbacks(reopen);
         clock.postDelayed(reopen, 5000);
         web.evaluateJavascript("document.querySelectorAll('#nav button').length", n -> {
-            if ("3".equals(n)) clock.removeCallbacks(reopen);
+            if (!"3".equals(n)) return;
+            clock.removeCallbacks(reopen);
+            ready = true;
+            ask();
         });
+    }
+
+    /** Asks to show the notification, but only when a timer is going and the page is fully open, so the question can't get in its way. */
+    private void ask() {
+        if (!ready || asked || !Notice.any(this) || Build.VERSION.SDK_INT < 33
+                || checkSelfPermission(Manifest.permission.POST_NOTIFICATIONS) == PackageManager.PERMISSION_GRANTED) return;
+        asked = true;
+        requestPermissions(new String[]{Manifest.permission.POST_NOTIFICATIONS}, 1);
     }
 
     private void sendBars() {
@@ -126,30 +139,33 @@ public class MainActivity extends Activity {
     @Override
     @SuppressWarnings("deprecation")
     public void onBackPressed() {
+        if (web == null) return;
         web.evaluateJavascript("window.onBack?onBack():'exit'", r -> {
             if (r == null || r.contains("exit")) moveTaskToBack(true);
         });
     }
 
+    // The page only rests when the app is really out of sight, not when something small opens on top of it
     @Override
-    protected void onPause() {
-        clock.removeCallbacks(reopen);
-        web.onPause();
-        super.onPause();
-    }
-
-    @Override
-    protected void onResume() {
-        super.onResume();
+    protected void onStart() {
+        super.onStart();
+        if (web == null) return;
         web.onResume();
         run("window.onShow&&onShow()");
         if (web.getProgress() == 100) check();
     }
 
     @Override
+    protected void onStop() {
+        clock.removeCallbacks(reopen);
+        if (web != null) web.onPause();
+        super.onStop();
+    }
+
+    @Override
     protected void onDestroy() {
         clock.removeCallbacks(reopen);
-        web.destroy();
+        if (web != null) web.destroy();
         super.onDestroy();
     }
 
@@ -188,11 +204,8 @@ public class MainActivity extends Activity {
         public void timers(String list) {
             runOnUiThread(() -> {
                 Notice.keep(MainActivity.this, list);
-                if (Build.VERSION.SDK_INT >= 33 && !"[]".equals(list)
-                        && checkSelfPermission(Manifest.permission.POST_NOTIFICATIONS) != PackageManager.PERMISSION_GRANTED) {
-                    requestPermissions(new String[]{Manifest.permission.POST_NOTIFICATIONS}, 1);
-                }
                 Notice.show(MainActivity.this);
+                ask();
             });
         }
 

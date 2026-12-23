@@ -28,6 +28,10 @@ final class Notice {
         c.getSharedPreferences(FILE, Context.MODE_PRIVATE).edit().putString(LIST, list).apply();
     }
 
+    static boolean any(Context c) {
+        return c.getSharedPreferences(FILE, Context.MODE_PRIVATE).getString(LIST, "[]").length() > 2;
+    }
+
     static void show(Context c) {
         NotificationManager m = c.getSystemService(NotificationManager.class);
         JSONArray all;
