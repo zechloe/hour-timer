@@ -7,13 +7,13 @@
         android:id="@+id/running"
         android:layout_width="wrap_content"
         android:layout_height="wrap_content"
-        android:textAppearance="@android:style/TextAppearance.DeviceDefault.Notification.Title"
+        android:textAppearance="@android:style/TextAppearance.Material.Notification.Title"
         android:textSize="20sp" />
     <TextView
         android:id="@+id/paused"
         android:layout_width="wrap_content"
         android:layout_height="wrap_content"
-        android:textAppearance="@android:style/TextAppearance.DeviceDefault.Notification.Title"
+        android:textAppearance="@android:style/TextAppearance.Material.Notification.Title"
         android:textSize="20sp"
         android:visibility="gone" />
     <TextView
@@ -22,5 +22,5 @@
         android:layout_height="wrap_content"
         android:ellipsize="end"
         android:maxLines="1"
-        android:textAppearance="@android:style/TextAppearance.DeviceDefault.Notification" />
+        android:textAppearance="@android:style/TextAppearance.Material.Notification" />
 </LinearLayout>
